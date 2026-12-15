@@ -19,6 +19,7 @@ import { playTick, playUiTick } from '../lib/audio'
 import { burstFromElement } from '../lib/fx'
 import { useOrbit } from '../lib/orbit-context'
 import type { Person, Priority } from '../lib/types'
+import { ClockTimePicker } from './ClockTimePicker'
 
 interface Props {
   owner: Person
@@ -61,6 +62,7 @@ export function QuickAdd({ owner }: Props) {
   const [priority, setPriority] = useState<Priority>('med')
   const [both, setBoth] = useState(false)
   const [open, setOpen] = useState(false)
+  const [clockOpen, setClockOpen] = useState(false)
 
   const inputRef = useRef<HTMLInputElement | null>(null)
   const addRef = useRef<HTMLButtonElement | null>(null)
@@ -96,6 +98,7 @@ export function QuickAdd({ owner }: Props) {
     setPriority('med')
     setTime('')
     setBoth(false)
+    setClockOpen(false)
   }, [])
 
   const submit = useCallback(() => {
@@ -132,6 +135,7 @@ export function QuickAdd({ owner }: Props) {
     // A reminder is a one-shot detail; priority and the pairing stay sticky
     // because they read as modes rather than per-task values.
     setTime('')
+    setClockOpen(false)
     inputRef.current?.focus()
   }, [addTasks, both, other.from, owner, partner, priority, priorityMeta.label, pushToast, time, title, viewDate])
 
@@ -383,16 +387,55 @@ export function QuickAdd({ owner }: Props) {
                     })}
                   </div>
 
-                  <input
-                    type="time"
-                    value={time}
-                    step={300}
-                    onChange={(event) => setTime(event.target.value)}
-                    aria-label={`Exact reminder time for ${partner.name}`}
-                    title="Set an exact reminder time"
-                    style={{ colorScheme: 'dark' }}
-                    className="metric mt-1.5 h-9 w-full rounded-lg border border-white/[0.08] bg-black/20 px-2.5 text-[12px] text-white/90 transition-colors focus:border-[#F59E0B]/45 focus:bg-[#F59E0B]/[0.04] focus:outline-none"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playUiTick()
+                      setClockOpen((prev) => !prev)
+                    }}
+                    aria-expanded={clockOpen}
+                    aria-label={`Choose an exact reminder time for ${partner.name}`}
+                    title="Pick a time on the clock"
+                    className={`metric mt-1.5 flex h-9 w-full items-center justify-between rounded-lg border px-2.5 text-[12px] transition-colors duration-200 ${
+                      clockOpen
+                        ? 'border-[#F59E0B]/45 bg-[#F59E0B]/[0.06] text-white/90'
+                        : 'border-white/[0.08] bg-black/20 text-white/90 hover:border-white/20'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Clock
+                        className={`size-3.5 ${time ? 'text-[#F59E0B]' : 'text-white/45'}`}
+                        strokeWidth={2.2}
+                      />
+                      {time ? formatTime(time) : 'Pick a time'}
+                    </span>
+                    <ChevronDown
+                      className={`size-3 shrink-0 text-white/50 transition-transform duration-250 ${
+                        clockOpen ? 'rotate-180' : ''
+                      }`}
+                      strokeWidth={2.2}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {clockOpen && (
+                      <motion.div
+                        key="clock"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <ClockTimePicker
+                          value={time}
+                          onChange={setTime}
+                          onDone={() => setClockOpen(false)}
+                          label={`Reminder time for ${partner.name}`}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 

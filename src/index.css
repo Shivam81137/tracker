@@ -204,12 +204,6 @@
     background-clip: content-box;
   }
 
-  input[type='time']::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-    opacity: 0.45;
-    cursor: pointer;
-  }
-
   :focus-visible {
     outline: 2px solid color-mix(in oklab, #00f2fe 55%, white 12%);
     outline-offset: 3px;

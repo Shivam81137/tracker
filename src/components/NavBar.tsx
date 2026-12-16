@@ -99,12 +99,13 @@ function PartnerPresencePill({ onOpenSettings }: { onOpenSettings: () => void })
     <button
       type="button"
       onClick={onOpenSettings}
-      className="group inline-flex items-center gap-2 rounded-full px-2.5 py-1 transition-colors duration-200 hover:bg-white/[0.06]"
+      className="inline-flex size-8 items-center justify-center rounded-full transition-colors duration-200 hover:bg-white/[0.06]"
       title={
         partnerName
           ? `${partnerName} is ${isOnline ? 'active right now' : lastSeen ? 'away' : 'not connected'}`
           : 'Choose an identity to see partner presence'
       }
+      aria-label={partnerName ? `${label} — open identity and tools` : 'Open identity and tools'}
     >
       <span className="relative flex size-2 shrink-0">
         {isOnline && (
@@ -121,9 +122,6 @@ function PartnerPresencePill({ onOpenSettings }: { onOpenSettings: () => void })
             boxShadow: isOnline ? `0 0 10px ${color}` : undefined,
           }}
         />
-      </span>
-      <span className="whitespace-nowrap text-[11px] font-medium tracking-tight text-white/80 transition-colors group-hover:text-white/97">
-        {label}
       </span>
     </button>
   )
